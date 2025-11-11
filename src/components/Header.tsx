@@ -6,7 +6,7 @@ import ThemeToggler from "./ThemeToggler";
 const Header = () => {
   return (
     <>
-      <div className="navbar lg:px-10 py-4 bg-success ">
+      <div className="navbar lg:px-10 py-4 bg-success/50 backdrop-blur-md border-b border-base-300 sticky top-0 z-50">
         <div className="navbar-start">
           <div className="dropdown">
             <div tabIndex={0} role="button" className="btn btn-ghost lg:hidden">
@@ -39,7 +39,7 @@ const Header = () => {
           <Link to="/" className="space-x-3 flex items-center">
             <IconPlant size={50} className="text-success-content" />
             <div className="flex flex-col items-start gap-1">
-              <div className="flex items-center gap-[2px]">
+              <div className="flex items-center gap-0.5">
                 <span className="text-primary-content font-extrabold text-xl">
                   {"Krishi"}
                 </span>
@@ -72,7 +72,7 @@ const Header = () => {
           <Link to="/signup" className="btn btn-primary">
             Sign Up
           </Link>
-          <ThemeToggler size="" />
+          <ThemeToggler />
         </div>
       </div>
     </>

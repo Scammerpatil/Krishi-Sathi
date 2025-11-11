@@ -4,8 +4,8 @@ import path from "path";
 import fs from "fs";
 import { exec } from "child_process";
 import { promisify } from "util";
-import UserModel from "../models/User.model.js";
-import Prediction from "../models/Predicition.model.js";
+import User from "../models/User.model.js";
+import Prediction from "../models/Prediction.model.js";
 
 const router = express.Router();
 const execAsync = promisify(exec);
@@ -40,14 +40,14 @@ router.post("/predict", upload.single("file"), async (req, res) => {
     if (!folderName || !userEmail) {
       return res.status(400).json({ message: "Missing required fields" });
     }
-    const user = await UserModel.findOne({ email: userEmail });
+    const user = await User.findOne({ email: userEmail });
     if (!user) {
       return res.status(404).json({ message: "User not found" });
     }
     const filePath = `/${folderName}/${fileName}`;
     try {
       const { stdout } = await execAsync(
-        `py -3.10 python/predict.py ../public${filePath}`
+        `py -3.12 ../python/predict.py ../public${filePath}`
       );
       if (!stdout) {
         return res.status(500).json({ message: "Prediction failed" });
@@ -57,16 +57,15 @@ router.post("/predict", upload.single("file"), async (req, res) => {
         return res.status(500).json({ message: "Prediction failed" });
       }
       await Prediction.create({
-        userId: user._id,
-        predictedDisease: prediction.class,
-        confidence: prediction.confidence,
+        user: user._id,
+        predictedDisease: prediction.disease,
+        confidence: prediction.probability,
         filePath,
       });
       return res.status(200).json({
         message: "Image uploaded successfully",
         path: filePath,
-        predictedDisease: prediction.class,
-        confidence: prediction.confidence,
+        prediction,
       });
     } catch (error) {
       console.error("Error occurred while executing prediction script:", error);
@@ -84,11 +83,11 @@ router.get("/history", async (req, res) => {
     return res.status(400).json({ message: "Missing userEmail" });
   }
   try {
-    const user = await UserModel.findOne({ email: userEmail });
+    const user = await User.findOne({ email: userEmail });
     if (!user) {
       return res.status(404).json({ message: "User not found" });
     }
-    const history = await Prediction.find({ userId: user._id });
+    const history = await Prediction.find({ user: user._id });
     return res.status(200).json(history);
   } catch (error) {
     console.error("Error fetching history:", error);

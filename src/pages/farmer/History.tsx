@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import Layout from "./Layout";
 import axios from "axios";
-import { useAuth } from "../../context/User";
-import predictionDetails from "../../utils/treatment.json";
 import toast from "react-hot-toast";
+import { useAuth } from "../../context/AuthContext";
+import { DISEASES } from "../../utils/diseases";
+import Loading from "../../components/Loading";
 
 export interface Prediction {
   _id: string;
@@ -40,6 +41,12 @@ const HistoryComponent = () => {
     fetchHistory();
   }, []);
 
+  const diseaseInfo = selectedPrediction
+    ? DISEASES.find(
+        (item) => item.label === selectedPrediction.predictedDisease
+      )
+    : null;
+
   return (
     <>
       <h1 className="font-bold text-3xl mb-4 text-center uppercase w-full bg-base-200/60 py-6">
@@ -47,9 +54,7 @@ const HistoryComponent = () => {
       </h1>
 
       {loading ? (
-        <div className="w-full flex items-center justify-center">
-          <span className="loading loading-spinner loading-xl mx-auto"></span>
-        </div>
+        <Loading />
       ) : (
         <div className="overflow-x-auto px-10">
           <table className="table table-zebra bg-base-300">
@@ -80,7 +85,14 @@ const HistoryComponent = () => {
                     <td className="space-x-2">
                       <button
                         className="btn btn-primary"
-                        onClick={() => setSelectedPrediction(item)}
+                        onClick={() => {
+                          setSelectedPrediction(item);
+                          (
+                            document.getElementById(
+                              "history-modal"
+                            ) as HTMLDialogElement
+                          ).showModal();
+                        }}
                       >
                         Details
                       </button>
@@ -128,153 +140,79 @@ const HistoryComponent = () => {
       )}
 
       {/* Modal */}
-      {selectedPrediction && (
-        <dialog className="modal modal-open">
-          <div className="modal-box max-w-4xl">
-            <h3 className="font-bold text-lg mb-4">
-              Details for {selectedPrediction.predictedDisease}
-            </h3>
+      <dialog className="modal" id="history-modal">
+        <div className="modal-box w-11/12 max-w-5xl h-[80%] my-auto">
+          <h3 className="font-bold text-lg mb-4 text-center">
+            Details for {selectedPrediction?.predictedDisease}
+          </h3>
 
-            <div className="flex space-x-4 mb-4">
-              <img
-                src={selectedPrediction.filePath}
-                alt={selectedPrediction.predictedDisease}
-                className="w-40 h-40 object-cover rounded"
-              />
-              <div>
-                <p>
-                  <strong>Disease:</strong>{" "}
-                  {selectedPrediction.predictedDisease}
-                </p>
-                <p>
-                  <strong>Confidence:</strong> {selectedPrediction.confidence}%
-                </p>
-              </div>
-            </div>
-
-            <div className="border-t-2 border-base-300 pt-4">
-              <h4 className="text-2xl font-semibold text-base-800 mb-2">
-                Suggested Treatment
-              </h4>
-
-              {/* Dynamically displaying content for suggested treatment based on the predicted disease */}
-              {selectedPrediction.predictedDisease === "Bacterial Blight" && (
-                <div>
-                  <div
-                    dangerouslySetInnerHTML={{
-                      __html: predictionDetails["Bacterial Blight"].cause_html,
-                    }}
-                  />
-                  <div
-                    dangerouslySetInnerHTML={{
-                      __html:
-                        predictionDetails["Bacterial Blight"].remedies_html,
-                    }}
-                  />
-                  <div
-                    dangerouslySetInnerHTML={{
-                      __html:
-                        predictionDetails["Bacterial Blight"].fertilizer_html,
-                    }}
-                  />
-                  <div
-                    dangerouslySetInnerHTML={{
-                      __html: predictionDetails["Bacterial Blight"].notes_html,
-                    }}
-                  />
-                </div>
-              )}
-
-              {selectedPrediction.predictedDisease === "Curl Virus" && (
-                <div>
-                  <div
-                    dangerouslySetInnerHTML={{
-                      __html: predictionDetails["Curl Virus"].cause_html,
-                    }}
-                  />
-                  <div
-                    dangerouslySetInnerHTML={{
-                      __html: predictionDetails["Curl Virus"].remedies_html,
-                    }}
-                  />
-                  <div
-                    dangerouslySetInnerHTML={{
-                      __html: predictionDetails["Curl Virus"].fertilizer_html,
-                    }}
-                  />
-                  <div
-                    dangerouslySetInnerHTML={{
-                      __html: predictionDetails["Curl Virus"].notes_html,
-                    }}
-                  />
-                </div>
-              )}
-
-              {selectedPrediction.predictedDisease === "Fussarium Wilt" && (
-                <div>
-                  <div
-                    dangerouslySetInnerHTML={{
-                      __html: predictionDetails["Fussarium Wilt"].cause_html,
-                    }}
-                  />
-                  <div
-                    dangerouslySetInnerHTML={{
-                      __html: predictionDetails["Fussarium Wilt"].remedies_html,
-                    }}
-                  />
-                  <div
-                    dangerouslySetInnerHTML={{
-                      __html:
-                        predictionDetails["Fussarium Wilt"].fertilizer_html,
-                    }}
-                  />
-                  <div
-                    dangerouslySetInnerHTML={{
-                      __html: predictionDetails["Fussarium Wilt"].notes_html,
-                    }}
-                  />
-                </div>
-              )}
-
-              {selectedPrediction.predictedDisease === "Healthy" && (
-                <div>
-                  <div
-                    dangerouslySetInnerHTML={{
-                      __html: predictionDetails["Healthy"].cause_html,
-                    }}
-                  />
-                  <div
-                    dangerouslySetInnerHTML={{
-                      __html: predictionDetails["Healthy"].remedies_html,
-                    }}
-                  />
-                  <div
-                    dangerouslySetInnerHTML={{
-                      __html: predictionDetails["Healthy"].fertilizer_html,
-                    }}
-                  />
-                  <div
-                    dangerouslySetInnerHTML={{
-                      __html: predictionDetails["Healthy"].notes_html,
-                    }}
-                  />
-                </div>
-              )}
-            </div>
-
-            <div className="modal-action">
-              <form method="dialog">
-                <button
-                  className="btn"
-                  onClick={() => setSelectedPrediction(null)}
-                >
-                  Close
-                </button>
-              </form>
+          <div className="flex flex-col justify-center items-center space-x-4 mb-4">
+            <img
+              src={selectedPrediction?.filePath}
+              alt={selectedPrediction?.predictedDisease}
+              className="w-40 h-40 object-cover rounded"
+            />
+            <div className="flex flex-row gap-10 py-8">
+              <p>
+                <strong>Disease:</strong> {selectedPrediction?.predictedDisease}
+              </p>
+              <p>
+                <strong>Confidence:</strong> {selectedPrediction?.confidence}%
+              </p>
             </div>
           </div>
-        </dialog>
-      )}
+
+          <div className="card bg-base-200 shadow-lg">
+            <div className="card-body space-y-4">
+              <h2 className="card-title text-2xl text-accent font-bold text-center flex items-center justify-between">
+                {selectedPrediction?.predictedDisease}
+                <span className="ml-2">
+                  <div
+                    className="radial-progress text-accent text-base"
+                    style={
+                      {
+                        "--value": selectedPrediction?.confidence,
+                      } as React.CSSProperties
+                    }
+                  >
+                    {selectedPrediction?.confidence}%
+                  </div>
+                </span>
+              </h2>
+
+              <div className="mt-4 bg-base-100 p-4 rounded-lg">
+                <p className="text-lg font-semibold">Causes:</p>
+                <ul className="list-disc list-inside ml-4">
+                  {diseaseInfo?.causes?.map((cause, idx) => (
+                    <li key={idx}>{cause}</li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="mt-4 bg-base-100 p-4 rounded-lg">
+                <p className="text-lg font-semibold">Remedies:</p>
+                <ul className="list-disc list-inside ml-4">
+                  {diseaseInfo?.remedies?.map((remedy, idx) => (
+                    <li key={idx}>{remedy}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </div>
+          <div className="modal-action">
+            <button
+              className="btn btn-error w-full"
+              onClick={() => {
+                (
+                  document.getElementById("history-modal") as HTMLDialogElement
+                ).close();
+              }}
+            >
+              Close
+            </button>
+          </div>
+        </div>
+      </dialog>
     </>
   );
 };

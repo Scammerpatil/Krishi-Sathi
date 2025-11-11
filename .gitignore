@@ -22,3 +22,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+clear.py 
+crop_calendar.xlsx
+public/Saurav_Deepak_Patil
+python/model.h5

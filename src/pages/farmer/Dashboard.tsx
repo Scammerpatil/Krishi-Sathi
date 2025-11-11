@@ -9,6 +9,7 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 import type { Prediction } from "./History";
 import { useAuth } from "../../context/AuthContext";
+import { DISEASES } from "../../utils/diseases";
 
 const DashboardComponent = () => {
   const { user } = useAuth();
@@ -98,7 +99,7 @@ const DashboardComponent = () => {
   }
   return (
     <>
-      <div className="xl:max-w-7xl bg-base-100 drop-shadow-xl border border-base-content/20 w-full px-6 py-8 space-y-8">
+      <div className="w-full px-10 py-8 space-y-4">
         {/* Greeting Section */}
         <h1 className="text-center text-2xl sm:text-3xl font-semibold text-primary">
           👋 Hello {user?.name}, Welcome to your Dashboard
@@ -111,71 +112,63 @@ const DashboardComponent = () => {
         {/* Stats Section */}
         <div className="stats shadow w-full bg-base-300">
           <div className="stat">
-            <div className="p-5 text-center">
+            <div className="stat-figure text-primary">
               <IconActivity className="mx-auto text-primary mb-2" size={32} />
-              <h2 className="text-lg font-semibold">Total Predictions</h2>
-              <p className="text-2xl font-bold text-primary">
-                {history.length}
-              </p>
             </div>
+            <div className="stat-title">Total Predictions</div>
+            <div className="stat-value text-primary">{history.length}</div>
+            <div className="stat-desc">Since you joined us</div>
           </div>
 
           <div className="stat">
-            <div className="p-5 text-center">
+            <div className="stat-figure text-primary">
               <IconCloud className="mx-auto text-success mb-2" size={32} />
-              <h2 className="text-lg font-semibold">Healthy Plants</h2>
-              <p className="text-2xl font-bold text-success">
-                {dashboardData.healthyPlants}
-              </p>
             </div>
+            <div className="stat-title">Healthy Plants</div>
+            <div className="stat-value text-success">
+              {dashboardData.healthyPlants}
+            </div>
+            <div className="stat-desc">Keep up the good work!</div>
           </div>
 
           <div className="stat">
-            <div className="p-5 text-center">
+            <div className="stat-figure text-error">
               <IconAlertTriangle
                 className="mx-auto text-error mb-2"
                 size={32}
               />
-              <h2 className="text-lg font-semibold">Diseased Plants</h2>
-              <p className="text-2xl font-bold text-error">
-                {dashboardData.diseasedPlants}
-              </p>
             </div>
+            <div className="stat-title">Diseased Plants</div>
+            <div className="stat-value text-error">
+              {dashboardData.diseasedPlants}
+            </div>
+            <div className="stat-desc">Take action promptly!</div>
           </div>
-
           <div className="stat">
-            <div className="p-5 text-center">
-              <IconCloud className="mx-auto text-primary mb-2" size={32} />
-              <h2 className="text-lg font-semibold">Weather (Today)</h2>
-              <p className="text-2xl font-bold text-primary">
-                🌤️ {dashboardData.weather.toString()}°C
-              </p>
+            <div className="stat-figure text-secondary">
+              <div className="avatar avatar-online">
+                <div className="w-16 rounded-full">
+                  <img src={user?.profileImage} />
+                </div>
+              </div>
             </div>
+            <div className="stat-value text-primary">
+              {" "}
+              🌤️ {dashboardData.weather.toString()}°C
+            </div>
+            <div className="stat-title">Weather (Today)</div>
+            <div className="stat-desc">Based on your location</div>
           </div>
         </div>
-
-        {/* Quick Actions */}
-        <div className="flex flex-wrap justify-center gap-4 mt-4">
-          <a className="btn btn-outline btn-primary" href="/user/predict">
-            📷 Upload Image
-          </a>
-          <a className="btn btn-outline btn-secondary" href="/user/faq">
-            📖 Treatment Guide
-          </a>
-          <a className="btn btn-outline btn-accent" href="/user/chatbot">
-            🤖 Chatbot Help
-          </a>
-        </div>
-
         {/* Recent Predictions */}
         <div className="mt-8 bg-base-300 rounded-2xl p-4">
           <h2 className="text-xl font-semibold text-primary mb-4 uppercase text-center">
             Recent Predictions
           </h2>
-          <div className="overflow-x-auto">
-            <table className="table table-zebra w-full border">
+          <div className="overflow-x-auto bg-base-100 rounded-lg p-4">
+            <table className="table table-zebra w-full">
               <thead>
-                <tr className="bg-base-100 text-left text-base-content">
+                <tr className="bg-base-200 text-left text-base-content">
                   <th className="px-4 py-2">Date</th>
                   <th className="px-4 py-2">Plant Image</th>
                   <th className="px-4 py-2">Result</th>
@@ -220,6 +213,58 @@ const DashboardComponent = () => {
               </tbody>
             </table>
           </div>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {DISEASES.map((item, index) => (
+            <div key={index} className="card bg-base-300 shadow-md">
+              <div className="card-body">
+                <h2 className="card-title text-xl font-semibold mb-2">
+                  {item.label.split("__").join(" ").split("_").join(" ")}
+                </h2>
+                <p className="text-sm mb-2 text-base-content capitalize">
+                  <strong>Crop:</strong> {item.crop}
+                  <br />
+                  <strong>Disease:</strong> {item.disease}
+                  <br />
+                  <strong>Severity:</strong> {item.severity}
+                </p>
+                <div role="tablist" className="tabs tabs-border">
+                  <input
+                    type="radio"
+                    name="my_tabs_2"
+                    className="tab"
+                    aria-label="Causes"
+                    defaultChecked
+                  />
+                  <div className="tab-content">
+                    <p className="text-sm my-1 mb-2 text-base-content">
+                      {item.causes.map((cause, index) => (
+                        <span key={index} className="block">
+                          {index + 1}. {cause}
+                        </span>
+                      ))}
+                    </p>
+                  </div>
+
+                  <input
+                    type="radio"
+                    name="my_tabs_2"
+                    className="tab"
+                    aria-label="Remedies"
+                  />
+                  <div className="tab-content">
+                    <p className="text-sm my-2 text-base-content">
+                      {item.remedies.map((remedy, index) => (
+                        <span key={index} className="block">
+                          {index + 1}. {remedy}
+                        </span>
+                      ))}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ))}
         </div>
       </div>
     </>

@@ -1,7 +1,7 @@
 import express from "express";
 import cookieParser from "cookie-parser";
 import jwt from "jsonwebtoken";
-import FAQModel from "../models/FAQ.model.js";
+import FAQ from "../models/FAQ.model.js";
 
 const router = express.Router();
 
@@ -27,14 +27,14 @@ const verifyToken = (req, res, next) => {
 };
 
 router.get("/", async (req, res) => {
-  const faqs = await FAQModel.find().populate("answer.user");
+  const faqs = await FAQ.find().populate("answer.user");
   res.json(faqs);
 });
 
 router.post("/add-new-question", verifyToken, async (req, res) => {
   const { question } = req.body;
   try {
-    const newQuestion = new FAQModel({
+    const newQuestion = new FAQ({
       question,
       user: req.userId,
     });
@@ -50,7 +50,7 @@ router.post("/add-answer", verifyToken, async (req, res) => {
   const questionId = req.query.oid;
   const { response } = req.body;
   try {
-    const question = await FAQModel.findById(questionId);
+    const question = await FAQ.findById(questionId);
     if (!question) {
       return res.status(404).json({ message: "Question not found" });
     }

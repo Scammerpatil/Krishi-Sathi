@@ -100,13 +100,12 @@ const ChatBotComponent = () => {
         onSubmit={sendMessage}
       >
         <div className="join w-full px-10">
-          <textarea
-            rows={1}
-            className="textarea textarea-primary w-full join-item h-10"
+          <input
+            className="input input-primary w-full join-item h-10"
             placeholder="Ask me about crop..."
             value={input}
             onChange={(e) => setInput(e.target.value)}
-          ></textarea>
+          ></input>
           <button
             className="btn btn-primary p-3 join-item h-10"
             onClick={sendMessage}

@@ -13,6 +13,9 @@ import Profile from "./pages/farmer/Profile";
 import FAQ from "./pages/farmer/FAQ";
 import User from "./pages/farmer/User";
 import History from "./pages/farmer/History";
+import NotFound from "./pages/NotFound";
+import MarketPrice from "./pages/farmer/MarketPrice";
+import CropCalendar from "./pages/farmer/CropCalendar";
 
 function App() {
   return (
@@ -27,11 +30,14 @@ function App() {
         <Route element={<PrivateRoutes />}>
           <Route path="/farmer/dashboard" element={<Dashboard />} />
           <Route path="/farmer/predict" element={<Predict />} />
-          {/* <Route path="/farmer/history" element={<History />} /> */}
+          <Route path="/farmer/history" element={<History />} />
           <Route path="/farmer/chatbot" element={<Chatbot />} />
           <Route path="/farmer/profile" element={<Profile />} />
           <Route path="/farmer/faq" element={<FAQ />} />
+          <Route path="/farmer/crop-calendar" element={<CropCalendar />} />
+          <Route path="/farmer/market-prices" element={<MarketPrice />} />
           <Route path="/farmer/user" element={<User />} />
+          <Route path="/farmer/*" element={<NotFound />} />
         </Route>
       </Routes>
     </>

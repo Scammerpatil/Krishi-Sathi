@@ -3,6 +3,7 @@ import { Navigate, Outlet } from "react-router-dom";
 import { useEffect, useState } from "react";
 import axios from "axios";
 import { useAuth } from "../context/AuthContext";
+import Loading from "./Loading";
 
 const PrivateRoutes = () => {
   const { user, setUser } = useAuth();
@@ -37,7 +38,7 @@ const PrivateRoutes = () => {
     }
   }, [user, setUser]);
 
-  if (loading) return <div>Loading...</div>;
+  if (loading) return <Loading />;
 
   return user ? <Outlet /> : <Navigate to="/login" replace />;
 };

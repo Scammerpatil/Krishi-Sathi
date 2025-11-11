@@ -48,7 +48,10 @@ const FAQComponent = () => {
 
     toast.promise(response, {
       loading: "Adding question...",
-      success: "Question added successfully!",
+      success: () => {
+        fetchFAQ();
+        return "Question added successfully!";
+      },
       error: "Error adding question",
     });
 

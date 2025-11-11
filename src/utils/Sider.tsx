@@ -50,11 +50,6 @@ export const SIDENAV_ITEMS: SideNavItem[] = [
     icon: <IconSun size={28} />,
   },
   {
-    title: "Disease Detection",
-    path: "/farmer/disease-detection",
-    icon: <IconCamera size={28} />,
-  },
-  {
     title: "Market Prices",
     path: "/farmer/market-prices",
     icon: <IconUsers size={28} />,

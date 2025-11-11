@@ -4,15 +4,19 @@ import { useState } from "react";
 import toast from "react-hot-toast";
 import axios, { type AxiosResponse } from "axios";
 import { useAuth } from "../../context/AuthContext";
-import predictionDetails from "../../utils/treatment.json";
+import { DISEASES } from "../../utils/diseases";
+import Markdown from "react-markdown";
+
+interface Response {
+  disease: string;
+  probability: number;
+  pesticide: string;
+}
 
 const PredictComponent = () => {
   const { user } = useAuth();
   const [file, setFile] = useState<File | null>(null);
-  const [prediction, setPrediction] = useState({
-    predictedDisease: null,
-    confidence: null,
-  });
+  const [prediction, setPrediction] = useState<Response | null>(null);
   const predictDisease = async () => {
     const formData = new FormData();
     if (!file) {
@@ -36,15 +40,15 @@ const PredictComponent = () => {
       loading: "Predicting...",
       success: (data: AxiosResponse) => {
         console.log(data);
-        setPrediction({
-          predictedDisease: data.data.predictedDisease,
-          confidence: data.data.confidence,
-        });
+        setPrediction(data.data.prediction);
         return "Prediction successful!";
       },
       error: "Prediction failed.",
     });
   };
+  const diseaseInfo = prediction
+    ? DISEASES.find((item) => item.label === prediction.disease)
+    : null;
   return (
     <>
       <h1 className="font-bold text-3xl mb-4 text-center uppercase w-full bg-base-200/60 py-6">
@@ -85,131 +89,56 @@ const PredictComponent = () => {
           )}
         </div>
       </div>
-      <div className="mt-6">
-        {prediction.predictedDisease && (
-          <div className="bg-base-200/50 p-4 rounded-lg shadow-lg px-10">
-            <h3 className="font-bold text-3xl mb-4 text-center uppercase w-full bg-base-200/60 py-6 rounded-t-lg">
-              Prediction Results
-            </h3>
-            <p className="mb-2 text-center uppercase text-2xl">
-              <strong>Predicted Disease:</strong> {prediction.predictedDisease}
-            </p>
-            <p className="mb-4 text-center uppercase text-2xl">
-              <strong>Confidence:</strong> {prediction.confidence} %
-            </p>
+      {prediction && diseaseInfo && (
+        <div className="max-w-3xl mx-auto mt-10">
+          <div className="card bg-base-200 shadow-lg">
+            <div className="card-body space-y-4">
+              <h2 className="card-title text-2xl text-accent font-bold text-center flex items-center justify-between">
+                {diseaseInfo.crop} - {diseaseInfo.disease}
+                <span className="ml-2">
+                  <div
+                    className="radial-progress text-accent text-base"
+                    style={
+                      {
+                        "--value": prediction.probability,
+                      } as React.CSSProperties
+                    }
+                    aria-valuenow={prediction.probability}
+                    role="progressbar"
+                  >
+                    {prediction.probability}%
+                  </div>
+                </span>
+              </h2>
 
-            <div className="border-t-2 border-base-300 pt-4">
-              <h4 className="text-2xl font-semibold text-base-800 mb-2">
-                Suggested Treatment
-              </h4>
+              <div className="mt-4 bg-base-100 p-4 rounded-lg">
+                <p className="text-lg font-semibold">Causes:</p>
+                <ul className="list-disc list-inside ml-4">
+                  {diseaseInfo.causes.map((cause, idx) => (
+                    <li key={idx}>{cause}</li>
+                  ))}
+                </ul>
+              </div>
 
-              {/* Dynamically displaying content for suggested treatment based on the predicted disease */}
-              {prediction.predictedDisease === "Bacterial Blight" && (
-                <div>
-                  <div
-                    dangerouslySetInnerHTML={{
-                      __html: predictionDetails["Bacterial Blight"].cause_html,
-                    }}
-                  />
-                  <div
-                    dangerouslySetInnerHTML={{
-                      __html:
-                        predictionDetails["Bacterial Blight"].remedies_html,
-                    }}
-                  />
-                  <div
-                    dangerouslySetInnerHTML={{
-                      __html:
-                        predictionDetails["Bacterial Blight"].fertilizer_html,
-                    }}
-                  />
-                  <div
-                    dangerouslySetInnerHTML={{
-                      __html: predictionDetails["Bacterial Blight"].notes_html,
-                    }}
-                  />
-                </div>
-              )}
+              <div className="mt-4 bg-base-100 p-4 rounded-lg">
+                <p className="text-lg font-semibold">Remedies:</p>
+                <ul className="list-disc list-inside ml-4">
+                  {diseaseInfo.remedies.map((remedy, idx) => (
+                    <li key={idx}>{remedy}</li>
+                  ))}
+                </ul>
+              </div>
 
-              {prediction.predictedDisease === "Curl Virus" && (
-                <div>
-                  <div
-                    dangerouslySetInnerHTML={{
-                      __html: predictionDetails["Curl Virus"].cause_html,
-                    }}
-                  />
-                  <div
-                    dangerouslySetInnerHTML={{
-                      __html: predictionDetails["Curl Virus"].remedies_html,
-                    }}
-                  />
-                  <div
-                    dangerouslySetInnerHTML={{
-                      __html: predictionDetails["Curl Virus"].fertilizer_html,
-                    }}
-                  />
-                  <div
-                    dangerouslySetInnerHTML={{
-                      __html: predictionDetails["Curl Virus"].notes_html,
-                    }}
-                  />
-                </div>
-              )}
-
-              {prediction.predictedDisease === "Fussarium Wilt" && (
-                <div>
-                  <div
-                    dangerouslySetInnerHTML={{
-                      __html: predictionDetails["Fussarium Wilt"].cause_html,
-                    }}
-                  />
-                  <div
-                    dangerouslySetInnerHTML={{
-                      __html: predictionDetails["Fussarium Wilt"].remedies_html,
-                    }}
-                  />
-                  <div
-                    dangerouslySetInnerHTML={{
-                      __html:
-                        predictionDetails["Fussarium Wilt"].fertilizer_html,
-                    }}
-                  />
-                  <div
-                    dangerouslySetInnerHTML={{
-                      __html: predictionDetails["Fussarium Wilt"].notes_html,
-                    }}
-                  />
-                </div>
-              )}
-
-              {prediction.predictedDisease === "Healthy" && (
-                <div>
-                  <div
-                    dangerouslySetInnerHTML={{
-                      __html: predictionDetails["Healthy"].cause_html,
-                    }}
-                  />
-                  <div
-                    dangerouslySetInnerHTML={{
-                      __html: predictionDetails["Healthy"].remedies_html,
-                    }}
-                  />
-                  <div
-                    dangerouslySetInnerHTML={{
-                      __html: predictionDetails["Healthy"].fertilizer_html,
-                    }}
-                  />
-                  <div
-                    dangerouslySetInnerHTML={{
-                      __html: predictionDetails["Healthy"].notes_html,
-                    }}
-                  />
-                </div>
-              )}
+              <div className="mt-4 bg-base-100 p-4 rounded-lg">
+                <span className="font-semibold text-lg">
+                  Recommended Pesticide and Treatment Plan:
+                </span>{" "}
+                <Markdown>{prediction?.pesticide}</Markdown>
+              </div>
             </div>
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </>
   );
 };

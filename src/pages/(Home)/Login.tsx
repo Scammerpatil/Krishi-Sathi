@@ -19,7 +19,7 @@ const Login = () => {
     const response = axios.post(
       `${import.meta.env.VITE_SERVER_URL}/api/auth/login`,
       { formData },
-      { withCredentials: true }
+      { withCredentials: true, headers: { "Content-Type": "application/json" } }
     );
     toast.promise(response, {
       loading: "Signing in...",

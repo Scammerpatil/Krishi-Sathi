@@ -20,7 +20,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         localStorage.removeItem("token");
         setUser(null);
         window.location.href = "/";
-        return "Logged out successfully";
+        return "Logged out basefully";
       },
       error: (err: any) => {
         console.error(err);
@@ -30,29 +30,41 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   };
 
   useEffect(() => {
-    setTimeout(() => {
-      const selectContainer = document.getElementById(
-        ":0.targetLanguage"
-      ) as HTMLDivElement;
-      if (selectContainer) {
-        // just add select className in the select element in the selectContainer
-        const select = selectContainer.querySelector("select");
-        if (select) {
-          select.className = "select";
-        }
-      }
-      const bodyElement = document.querySelector("body");
-      if (bodyElement) {
-        bodyElement.style.top = "0px";
-      }
-    }, 1000);
+    const addGoogleTranslateScript = () => {
+      if (document.getElementById("google-translate-script")) return; // prevent duplicates
+      const script = document.createElement("script");
+      script.id = "google-translate-script";
+      script.src =
+        "//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit";
+      document.body.appendChild(script);
+    };
+
+    // init callback for the Google script
+    window.googleTranslateElementInit = () => {
+      new window.google.translate.TranslateElement(
+        {
+          pageLanguage: "en",
+          includedLanguages: "en,hi,mr,bn,te,ta", // languages you support
+          autoDisplay: false,
+        },
+        "google_translate_element"
+      );
+    };
+
+    addGoogleTranslateScript();
+
+    // optional: prevent Google toolbar from shifting layout
+    const bodyElement = document.querySelector("body");
+    if (bodyElement) {
+      bodyElement.style.top = "0px";
+    }
   }, []);
   return (
     <div className="drawer max-h-screen lg:drawer-open">
       <input id="my-drawer-3" type="checkbox" className="drawer-toggle" />
       <div className="drawer-content flex flex-col">
         {/* Navbar */}
-        <div className="navbar px-10 py-4 bg-success text-success-content ">
+        <div className="navbar px-10 py-4 bg-base-300 text-base-content ">
           <div className="flex-none lg:hidden">
             <label
               htmlFor="my-drawer-3"
@@ -67,12 +79,12 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             className="space-x-3 flex-1 items-center lg:hidden"
           >
             <div className="flex flex-row items-center gap-1">
-              <IconPlant size={50} className="text-success-content" />
-              <div className="flex items-center gap-[2px]">
-                <span className="text-primary-content font-extrabold text-xl">
+              <IconPlant size={50} className="text-base-content" />
+              <div className="flex items-center gap-0.5">
+                <span className="text-primary font-extrabold text-xl">
                   {import.meta.env.VITE_PROJECT_NAME_PART_1}
                 </span>
-                <span className="text-accent-content font-semibold text-xl">
+                <span className="text-accent font-semibold text-xl">
                   {import.meta.env.VITE_PROJECT_NAME_PART_2}
                 </span>
               </div>
@@ -81,9 +93,31 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           <div className="m-auto w-full navbar-end space-x-2">
             <div
               id="google_translate_element"
-              className="overflow-hidden h-10"
+              style={{ display: "none" }}
             ></div>
-            <ThemeToggler size="btn-lg" />
+            <select
+              name="changeLanguage"
+              className="select select-primary"
+              onChange={(e) => {
+                const language = e.target.value;
+                const googleSelect = document.querySelector(
+                  ".goog-te-combo"
+                ) as HTMLSelectElement | null;
+
+                if (googleSelect) {
+                  googleSelect.value = language;
+                  googleSelect.dispatchEvent(new Event("change"));
+                }
+              }}
+            >
+              <option value="en">English</option>
+              <option value="hi">Hindi</option>
+              <option value="mr">Marathi</option>
+              <option value="bn">Bengali</option>
+              <option value="te">Telugu</option>
+              <option value="ta">Tamil</option>
+            </select>
+            <ThemeToggler />
             <div className="dropdown dropdown-end">
               <div tabIndex={0} role="button" className="m-1">
                 <img
@@ -104,7 +138,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                 <span className="text-center">{user?.name || "Profile"}</span>
                 <hr />
                 <Link
-                  to="/user/profile"
+                  to="/farmer/profile"
                   className="flex items-center gap-2 btn btn-ghost"
                 >
                   <span>Profile</span>
@@ -122,11 +156,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             </div>
           </div>
         </div>
-        <div className="max-h-[calc(100vh-88px)] overflow-y-auto">
-          {children}
-        </div>
+        <div className="h-[calc(100vh-88px)] overflow-y-auto">{children}</div>
       </div>
-      <div className="drawer-side bg-success/80 text-success-content">
+      <div className="drawer-side bg-base-200/60 text-base-content">
         <label
           htmlFor="my-drawer-3"
           aria-label="close sidebar"
@@ -137,18 +169,18 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           className="flex h-[88px] w-full flex-row items-center justify-center space-x-3 border-b border-base-content md:justify-start md:px-6"
         >
           <div className="flex flex-row items-center gap-1 mx-auto">
-            <IconPlant className="text-success-content h-7 w-7" />
-            <div className="flex items-center gap-[2px]">
-              <span className="text-primary-content font-extrabold text-2xl">
+            <IconPlant className="text-base-content h-7 w-7" />
+            <div className="flex items-center gap-[0.5]">
+              <span className="text-primary font-extrabold text-2xl">
                 {import.meta.env.VITE_PROJECT_NAME_PART_1}
               </span>
-              <span className="text-accent-content font-semibold text-2xl">
+              <span className="text-accent font-semibold text-2xl">
                 {import.meta.env.VITE_PROJECT_NAME_PART_2}
               </span>
             </div>
           </div>
         </Link>
-        <ul className="menu max-h-screen w-80 px-10 mt-10 space-y-5">
+        <ul className="menu max-h-screen w-80 px-10 mt-5 space-y-5">
           {SIDENAV_ITEMS.map((item) => (
             <li key={item.path} className="text-xl">
               <Link
